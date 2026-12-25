@@ -1,0 +1,8 @@
+com\zaalima\inventory\query\InventoryView.class
+com\zaalima\inventory\command\InventoryCommand.class
+com\zaalima\inventory\InventoryServiceApplication.class
+com\zaalima\inventory\api\InventoryController.class
+com\zaalima\inventory\domain\InventoryStatus.class
+com\zaalima\inventory\api\dto\UpdateStockRequest.class
+com\zaalima\inventory\service\InventoryService.class
+com\zaalima\inventory\api\dto\AddStockRequest.class

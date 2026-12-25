@@ -1,0 +1,8 @@
+C:\Users\Heenakousar\OneDrive\Desktop\Zaalima_Internship\Distributed-CQRS-Saga-Logistics\inventory-service\src\main\java\com\zaalima\inventory\api\dto\AddStockRequest.java
+C:\Users\Heenakousar\OneDrive\Desktop\Zaalima_Internship\Distributed-CQRS-Saga-Logistics\inventory-service\src\main\java\com\zaalima\inventory\api\dto\UpdateStockRequest.java
+C:\Users\Heenakousar\OneDrive\Desktop\Zaalima_Internship\Distributed-CQRS-Saga-Logistics\inventory-service\src\main\java\com\zaalima\inventory\api\InventoryController.java
+C:\Users\Heenakousar\OneDrive\Desktop\Zaalima_Internship\Distributed-CQRS-Saga-Logistics\inventory-service\src\main\java\com\zaalima\inventory\command\InventoryCommand.java
+C:\Users\Heenakousar\OneDrive\Desktop\Zaalima_Internship\Distributed-CQRS-Saga-Logistics\inventory-service\src\main\java\com\zaalima\inventory\domain\InventoryStatus.java
+C:\Users\Heenakousar\OneDrive\Desktop\Zaalima_Internship\Distributed-CQRS-Saga-Logistics\inventory-service\src\main\java\com\zaalima\inventory\InventoryServiceApplication.java
+C:\Users\Heenakousar\OneDrive\Desktop\Zaalima_Internship\Distributed-CQRS-Saga-Logistics\inventory-service\src\main\java\com\zaalima\inventory\query\InventoryView.java
+C:\Users\Heenakousar\OneDrive\Desktop\Zaalima_Internship\Distributed-CQRS-Saga-Logistics\inventory-service\src\main\java\com\zaalima\inventory\service\InventoryService.java

@@ -64,7 +64,13 @@ public class ShipmentService {
                 throw new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Shipment not found");
             }
-
+            if (!current.status().canTransitionTo(newStatus)) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid shipment status transition: "
+                                + current.status() + " -> " + newStatus
+                );
+            }
             return new ShipmentCommand(
                     current.id(),
                     current.orderId(),

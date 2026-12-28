@@ -5,5 +5,26 @@ public enum ShipmentStatus {
     SHIPPED,
     IN_TRANSIT,
     DELIVERED,
-    CANCELLED
+    CANCELLED;
+
+    public boolean canTransitionTo(ShipmentStatus nextStatus) {
+
+        if (nextStatus == null || this == nextStatus) {
+            return false;
+        }
+
+        return switch (this) {
+            case CREATED ->
+                    nextStatus == SHIPPED ||
+                    nextStatus == CANCELLED;
+
+            case SHIPPED ->
+                    nextStatus == IN_TRANSIT;
+
+            case IN_TRANSIT ->
+                    nextStatus == DELIVERED;
+
+            case DELIVERED, CANCELLED -> false;
+        };
+    }
 }

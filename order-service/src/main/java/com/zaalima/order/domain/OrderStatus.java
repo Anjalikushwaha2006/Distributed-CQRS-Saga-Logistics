@@ -1,6 +1,10 @@
 package com.zaalima.order.domain;
 
-// Order nilai: create aanadhu, confirm aanadhu, cancel aanadhu
+// Saga-vil order evvalavu dhooram pochu nu kaattum nilai
 public enum OrderStatus {
-    CREATED, CONFIRMED, CANCELLED
+    CREATED,            // order create aachu
+    STOCK_RESERVED,     // Inventory stock reserve pannichu
+    PAYMENT_COMPLETED,  // Payment success
+    CONFIRMED,          // Shipment create aachu, order mudinjuduchu
+    CANCELLED           // edhaavadhu fail aanadhaal rollback aachu
 }

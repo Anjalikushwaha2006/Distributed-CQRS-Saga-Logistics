@@ -1,10 +1,10 @@
 package com.zaalima.order.domain;
 
-// Saga-vil order evvalavu dhooram pochu nu kaattum nilai
+// Tracks how far an order has progressed through the saga
 public enum OrderStatus {
-    CREATED,            // order create aachu
-    STOCK_RESERVED,     // Inventory stock reserve pannichu
-    PAYMENT_COMPLETED,  // Payment success
-    CONFIRMED,          // Shipment create aachu, order mudinjuduchu
-    CANCELLED           // edhaavadhu fail aanadhaal rollback aachu
+    CREATED,            // order created
+    STOCK_RESERVED,     // inventory reserved the stock
+    PAYMENT_COMPLETED,  // payment succeeded
+    CONFIRMED,          // shipment created, order complete
+    CANCELLED           // a step failed and the saga was rolled back
 }

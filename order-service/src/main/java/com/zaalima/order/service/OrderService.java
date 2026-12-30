@@ -57,7 +57,7 @@ public class OrderService {
         return List.copyOf(commandLog);
     }
 
-    // Command-ai read view-aa maatri store pannum (CQRS projection)
+    // Stores the command as a read view (CQRS projection)
     private OrderView project(OrderCommand c) {
         OrderView view = new OrderView(c.id(), c.customerName(), c.productId(),
                 c.quantity(), c.status(), c.createdAt());

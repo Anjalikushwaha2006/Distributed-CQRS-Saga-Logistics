@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
-// Kafka-la anuppura ella message-um indha oru format (JSON-aa maarum)
+// Common envelope for every message sent through Kafka (serialized as JSON)
 public record SagaMessage(
         String eventId,
         String eventType,
@@ -12,7 +12,7 @@ public record SagaMessage(
         Instant timestamp,
         Map<String, Object> payload
 ) {
-    // Pudhu message create panna chinna helper: eventId, time thaanaa varum
+    // Factory helper: generates the eventId and timestamp automatically
     public static SagaMessage of(String eventType, String orderId, Map<String, Object> payload) {
         return new SagaMessage(UUID.randomUUID().toString(), eventType, orderId, Instant.now(), payload);
     }

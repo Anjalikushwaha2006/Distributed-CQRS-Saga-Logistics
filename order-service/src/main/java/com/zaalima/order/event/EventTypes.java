@@ -1,10 +1,10 @@
 package com.zaalima.order.event;
 
-// Ella command/event peyargalum oru idathula (typo varaama irukka)
+// All command and event names in one place to avoid typos
 public final class EventTypes {
     private EventTypes() {}
 
-    // Order -> matha services (commands)
+    // Commands sent by the Order Service to the other services
     public static final String RESERVE_STOCK = "ReserveStock";
     public static final String PROCESS_PAYMENT = "ProcessPayment";
     public static final String CREATE_SHIPMENT = "CreateShipment";
@@ -12,10 +12,10 @@ public final class EventTypes {
     public static final String RELEASE_STOCK = "ReleaseStock";
     public static final String REFUND_PAYMENT = "RefundPayment";
 
-    // Order-oda own event
+    // The Order Service's own event
     public static final String ORDER_CREATED = "OrderCreated";
 
-    // Matha services -> Order (events)
+    // Events sent back by the other services
     public static final String STOCK_RESERVED = "StockReserved";
     public static final String STOCK_RESERVATION_FAILED = "StockReservationFailed";
     public static final String PAYMENT_SUCCESSFUL = "PaymentSuccessful";

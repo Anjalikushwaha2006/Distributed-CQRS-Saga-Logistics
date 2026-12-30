@@ -5,31 +5,30 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
-// @Component -> Spring idha thaanaave create panni vechukkum (namma "new" pannanum illa)
+// Spring creates and manages this class automatically
 @Component
 public class SagaPublisher {
 
-    // Ella command-um indha oru topic-ku dhaan pogum (namma team agree panna maari)
+    // All commands go to this single topic (as agreed with the team)
     private static final String ORDER_TOPIC = "order-events";
 
-    // Kafka-ku message anuppura Spring tool. String key, String value anuppurom
+    // Spring tool used to send messages to Kafka
     private final KafkaTemplate<String, String> kafkaTemplate;
 
-    // SagaMessage-a JSON text-aa maathura tool (Kafka-la text dhaan anuppalaam)
+    // Converts a SagaMessage object into JSON text
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
-    // Spring thaanaave KafkaTemplate-a ulla kodukkum (constructor injection)
+    // Spring injects the KafkaTemplate (constructor injection)
     public SagaPublisher(KafkaTemplate<String, String> kafkaTemplate) {
         this.kafkaTemplate = kafkaTemplate;
     }
 
-    // Oru command create panni anuppum. eventType = "ReserveStock" maari
+    // Builds a command message and sends it, e.g. eventType = "ReserveStock"
     public void publish(String eventType, String orderId, java.util.Map<String, Object> payload) {
-        // Pudhu SagaMessage (eventId, time automatic-aa varum)
         SagaMessage message = SagaMessage.of(eventType, orderId, payload);
-        // Object -> JSON text
         String json = jsonMapper.writeValueAsString(message);
-        // orderId key-aa vaikkurom: oru order-oda ella messages-um orey partition-la, order maaraama pogum
+        // The orderId is the message key, so all messages of one order go to
+        // the same partition and keep their order
         kafkaTemplate.send(ORDER_TOPIC, orderId, json);
     }
 }

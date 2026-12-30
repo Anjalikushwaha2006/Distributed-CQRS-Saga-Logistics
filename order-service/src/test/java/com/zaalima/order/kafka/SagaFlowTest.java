@@ -3,9 +3,12 @@ package com.zaalima.order.kafka;
 import com.zaalima.order.api.dto.CreateOrderRequest;
 import com.zaalima.order.domain.OrderStatus;
 import com.zaalima.order.service.OrderService;
+import com.zaalima.order.store.EventStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -35,9 +38,9 @@ class SagaFlowTest {
     private String orderId;
 
     @BeforeEach
-    void setUp() {
+    void setUp(@TempDir Path dir) {
         publisher = new RecordingPublisher();
-        orderService = new OrderService(publisher);
+        orderService = new OrderService(publisher, new EventStore(dir.resolve("events.jsonl").toString()));
         coordinator = new SagaCoordinator(orderService, publisher);
         orderId = orderService.createOrder(new CreateOrderRequest("Asha", "P1", 2)).id();
     }

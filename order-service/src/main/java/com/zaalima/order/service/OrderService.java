@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 import com.zaalima.order.event.EventTypes;
 import com.zaalima.order.kafka.SagaPublisher;
+import com.zaalima.order.store.EventStore;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.springframework.http.HttpStatus;
@@ -22,9 +23,17 @@ public class OrderService {
 
     // Sends saga commands to Kafka
     private final SagaPublisher publisher;
+    // Durable, append-only store for all commands
+    private final EventStore eventStore;
 
-    public OrderService(SagaPublisher publisher) {
+    public OrderService(SagaPublisher publisher, EventStore eventStore) {
         this.publisher = publisher;
+        this.eventStore = eventStore;
+        // Rebuild the in-memory state by replaying the stored events
+        for (OrderCommand stored : eventStore.readAll()) {
+            commandLog.add(stored);
+            project(stored);
+        }
     }
 
     // WRITE store: append-only log of all commands
@@ -36,6 +45,7 @@ public class OrderService {
         String id = UUID.randomUUID().toString();
         OrderCommand command = new OrderCommand(id, request.customerName(),
                 request.productId(), request.quantity(), OrderStatus.CREATED, Instant.now());
+        eventStore.append(command);
         commandLog.add(command);
         OrderView view = project(command);
         // Start the saga: ask Inventory to reserve the stock
@@ -48,6 +58,7 @@ public class OrderService {
         OrderView current = getOrder(id);
         OrderCommand command = new OrderCommand(id, current.customerName(),
                 current.productId(), current.quantity(), status, Instant.now());
+        eventStore.append(command);
         commandLog.add(command);
         return project(command);
     }

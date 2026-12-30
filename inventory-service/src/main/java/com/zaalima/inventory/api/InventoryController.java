@@ -1,8 +1,10 @@
 package com.zaalima.inventory.api;
 
 import com.zaalima.inventory.api.dto.AddStockRequest;
+import com.zaalima.inventory.api.dto.StockReservationRequest;
 import com.zaalima.inventory.api.dto.UpdateStockRequest;
 import com.zaalima.inventory.command.InventoryCommand;
+import com.zaalima.inventory.event.InventoryEvent;
 import com.zaalima.inventory.query.InventoryView;
 import com.zaalima.inventory.service.InventoryService;
 import jakarta.validation.Valid;
@@ -65,5 +67,47 @@ public class InventoryController {
     @GetMapping("/commands")
     public ResponseEntity<List<InventoryCommand>> getCommandHistory() {
         return ResponseEntity.ok(inventoryService.getCommandHistory());
+    }
+
+    @PostMapping("/reserve")
+    public ResponseEntity<Map<String, Object>> reserveStock(@Valid @RequestBody StockReservationRequest request) {
+        boolean reserved = inventoryService.reserveStock(
+                request.orderId(), request.productId(), request.quantity(), request.reason());
+        if (!reserved) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of(
+                            "status", "STOCK_RESERVATION_FAILED",
+                            "orderId", request.orderId(),
+                            "productId", request.productId()
+                    ));
+        }
+        return ResponseEntity.ok(Map.of(
+                "status", "STOCK_RESERVED",
+                "orderId", request.orderId(),
+                "productId", request.productId()
+        ));
+    }
+
+    @PostMapping("/release")
+    public ResponseEntity<InventoryView> releaseStock(@Valid @RequestBody StockReservationRequest request) {
+        return inventoryService.releaseStock(
+                        request.orderId(), request.productId(), request.quantity(), request.reason())
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/events")
+    public List<InventoryEvent> getAllEvents() {
+        return inventoryService.getAllEvents();
+    }
+
+    @GetMapping("/events/product/{productId}")
+    public List<InventoryEvent> getEventsByProduct(@PathVariable String productId) {
+        return inventoryService.getEventsByProductId(productId);
+    }
+
+    @GetMapping("/events/order/{orderId}")
+    public List<InventoryEvent> getEventsByOrder(@PathVariable String orderId) {
+        return inventoryService.getEventsByOrderId(orderId);
     }
 }

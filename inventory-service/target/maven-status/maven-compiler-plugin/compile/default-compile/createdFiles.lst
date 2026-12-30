@@ -1,8 +1,14 @@
 com\zaalima\inventory\query\InventoryView.class
+com\zaalima\inventory\api\dto\StockReservationRequest.class
 com\zaalima\inventory\command\InventoryCommand.class
-com\zaalima\inventory\InventoryServiceApplication.class
 com\zaalima\inventory\api\InventoryController.class
-com\zaalima\inventory\domain\InventoryStatus.class
 com\zaalima\inventory\api\dto\UpdateStockRequest.class
-com\zaalima\inventory\service\InventoryService.class
 com\zaalima\inventory\api\dto\AddStockRequest.class
+com\zaalima\inventory\kafka\InventoryEventProducer.class
+com\zaalima\inventory\event\InventoryEventType.class
+com\zaalima\inventory\InventoryServiceApplication.class
+com\zaalima\inventory\domain\InventoryStatus.class
+com\zaalima\inventory\kafka\OrderEventConsumer.class
+com\zaalima\inventory\event\InventoryEvent.class
+com\zaalima\inventory\service\InventoryService.class
+com\zaalima\inventory\event\InventoryEventStore.class

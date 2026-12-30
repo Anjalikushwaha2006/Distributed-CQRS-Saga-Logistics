@@ -9,6 +9,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import com.zaalima.order.event.EventTypes;
+import com.zaalima.order.kafka.SagaPublisher;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class OrderService {
+
+    // Sends saga commands to Kafka
+    private final SagaPublisher publisher;
+
+    public OrderService(SagaPublisher publisher) {
+        this.publisher = publisher;
+    }
 
     // WRITE store: append-only log of all commands
     private final List<OrderCommand> commandLog = new CopyOnWriteArrayList<>();
@@ -28,7 +37,11 @@ public class OrderService {
         OrderCommand command = new OrderCommand(id, request.customerName(),
                 request.productId(), request.quantity(), OrderStatus.CREATED, Instant.now());
         commandLog.add(command);
-        return project(command);
+        OrderView view = project(command);
+        // Start the saga: ask Inventory to reserve the stock
+        publisher.publish(EventTypes.RESERVE_STOCK, id,
+                Map.of("productId", request.productId(), "quantity", request.quantity()));
+        return view;
     }
 
     public OrderView updateStatus(String id, OrderStatus status) {

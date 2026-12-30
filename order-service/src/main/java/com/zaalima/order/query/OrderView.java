@@ -3,7 +3,7 @@ package com.zaalima.order.query;
 import com.zaalima.order.domain.OrderStatus;
 import java.time.Instant;
 
-// READ side: GET API-kku thani view model (latest nilai mattum)
+// READ side: view model returned by the GET APIs
 public record OrderView(
         String id,
         String customerName,

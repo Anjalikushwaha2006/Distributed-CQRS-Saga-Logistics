@@ -18,9 +18,9 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class OrderService {
 
-    // WRITE store: ella commands-um log-aa
+    // WRITE store: append-only log of all commands
     private final List<OrderCommand> commandLog = new CopyOnWriteArrayList<>();
-    // READ store: ovvoru order-oda latest view
+    // READ store: latest view of each order
     private final Map<String, OrderView> readStore = new ConcurrentHashMap<>();
 
     public OrderView createOrder(CreateOrderRequest request) {

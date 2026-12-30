@@ -12,6 +12,8 @@ import java.util.UUID;
 import com.zaalima.order.event.EventTypes;
 import com.zaalima.order.kafka.SagaPublisher;
 import com.zaalima.order.store.EventStore;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.springframework.http.HttpStatus;
@@ -20,6 +22,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class OrderService {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
     // Sends saga commands to Kafka
     private final SagaPublisher publisher;
@@ -49,8 +53,13 @@ public class OrderService {
         commandLog.add(command);
         OrderView view = project(command);
         // Start the saga: ask Inventory to reserve the stock
-        publisher.publish(EventTypes.RESERVE_STOCK, id,
-                Map.of("productId", request.productId(), "quantity", request.quantity()));
+        try {
+            publisher.publish(EventTypes.RESERVE_STOCK, id,
+                    Map.of("productId", request.productId(), "quantity", request.quantity()));
+        } catch (RuntimeException e) {
+            // The order is already stored, so do not fail the API call when Kafka is unavailable
+            log.error("Could not publish ReserveStock for order {}", id, e);
+        }
         return view;
     }
 

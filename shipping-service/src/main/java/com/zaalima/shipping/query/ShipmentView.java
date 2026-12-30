@@ -1,3 +1,4 @@
+
 package com.zaalima.shipping.query;
 
 import com.zaalima.shipping.domain.ShipmentStatus;
@@ -8,6 +9,10 @@ public record ShipmentView(
         String orderId,
         String origin,
         String destination,
+        String customerName,
+        String productId,
+        Integer quantity,
         ShipmentStatus status,
         Instant createdAt
-) {}
+) {
+}

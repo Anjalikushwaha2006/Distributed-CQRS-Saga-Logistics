@@ -1,3 +1,4 @@
+
 package com.zaalima.shipping.command;
 
 import com.zaalima.shipping.domain.ShipmentStatus;
@@ -8,6 +9,10 @@ public record ShipmentCommand(
         String orderId,
         String origin,
         String destination,
+        String customerName,
+        String productId,
+        Integer quantity,
         ShipmentStatus status,
         Instant createdAt
-) {}
+) {
+}

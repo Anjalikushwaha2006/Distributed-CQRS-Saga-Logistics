@@ -1,8 +1,8 @@
-
 package com.zaalima.shipping.service;
 
 import com.zaalima.shipping.domain.ShipmentStatus;
 import com.zaalima.shipping.query.ShipmentView;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -21,8 +21,10 @@ class ShipmentServiceTest {
         shipmentService = new ShipmentService();
     }
 
+    // Test 1: Create a shipment
     @Test
     void shouldCreateShipment() {
+
         ShipmentView shipment = shipmentService.createShipment(
                 "ORDER-101",
                 "Pune",
@@ -36,8 +38,10 @@ class ShipmentServiceTest {
         assertEquals(ShipmentStatus.CREATED, shipment.status());
     }
 
+    // Test 2: Get an existing shipment
     @Test
     void shouldGetExistingShipment() {
+
         ShipmentView created = shipmentService.createShipment(
                 "ORDER-102",
                 "Pune",
@@ -51,8 +55,10 @@ class ShipmentServiceTest {
         assertEquals(created.orderId(), result.orderId());
     }
 
+    // Test 3: Handle missing shipment
     @Test
     void shouldThrowNotFoundForMissingShipment() {
+
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
                 () -> shipmentService.getShipment("INVALID-ID")
@@ -64,13 +70,21 @@ class ShipmentServiceTest {
         );
     }
 
+    // Test 4: Get all shipments
     @Test
     void shouldGetAllShipments() {
-        shipmentService.createShipment(
-                "ORDER-103", "Pune", "Mumbai");
 
         shipmentService.createShipment(
-                "ORDER-104", "Delhi", "Jaipur");
+                "ORDER-103",
+                "Pune",
+                "Mumbai"
+        );
+
+        shipmentService.createShipment(
+                "ORDER-104",
+                "Delhi",
+                "Jaipur"
+        );
 
         List<ShipmentView> shipments =
                 shipmentService.getAllShipments();
@@ -78,10 +92,15 @@ class ShipmentServiceTest {
         assertEquals(2, shipments.size());
     }
 
+    // Test 5: Update shipment status
     @Test
     void shouldUpdateShipmentStatus() {
+
         ShipmentView created = shipmentService.createShipment(
-                "ORDER-105", "Pune", "Mumbai");
+                "ORDER-105",
+                "Pune",
+                "Mumbai"
+        );
 
         ShipmentView updated = shipmentService.updateStatus(
                 created.id(),
@@ -94,10 +113,15 @@ class ShipmentServiceTest {
         );
     }
 
+    // Test 6: Reject invalid status transition
     @Test
     void shouldRejectInvalidStatusTransition() {
+
         ShipmentView created = shipmentService.createShipment(
-                "ORDER-106", "Pune", "Mumbai");
+                "ORDER-106",
+                "Pune",
+                "Mumbai"
+        );
 
         shipmentService.updateStatus(
                 created.id(),
@@ -118,8 +142,10 @@ class ShipmentServiceTest {
         );
     }
 
+    // Test 7: Handle status update for missing shipment
     @Test
     void shouldThrowNotFoundWhenUpdatingMissingShipment() {
+
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
                 () -> shipmentService.updateStatus(
@@ -131,6 +157,97 @@ class ShipmentServiceTest {
         assertEquals(
                 HttpStatus.NOT_FOUND,
                 exception.getStatusCode()
+        );
+    }
+
+    // Test 8: Create shipment from Kafka event
+    @Test
+    void shouldCreateShipmentFromKafka() {
+
+        ShipmentService.KafkaShipmentResult result =
+                shipmentService.createShipmentFromKafkaWithResult(
+                        "ORDER-KAFKA-001",
+                        "Test Customer",
+                        "PROD-001",
+                        2
+                );
+
+        assertTrue(result.created());
+        assertNotNull(result.shipment().id());
+
+        assertEquals(
+                "ORDER-KAFKA-001",
+                result.shipment().orderId()
+        );
+
+        assertEquals(
+                "Test Customer",
+                result.shipment().customerName()
+        );
+
+        assertEquals(
+                "PROD-001",
+                result.shipment().productId()
+        );
+
+        assertEquals(2, result.shipment().quantity());
+
+        assertEquals(
+                ShipmentStatus.CREATED,
+                result.shipment().status()
+        );
+    }
+
+    // Test 9: Prevent duplicate Kafka shipment creation
+    @Test
+    void shouldNotCreateDuplicateShipmentForSameKafkaOrder() {
+
+        ShipmentService.KafkaShipmentResult first =
+                shipmentService.createShipmentFromKafkaWithResult(
+                        "ORDER-KAFKA-002",
+                        "Test Customer",
+                        "PROD-002",
+                        3
+                );
+
+        ShipmentService.KafkaShipmentResult second =
+                shipmentService.createShipmentFromKafkaWithResult(
+                        "ORDER-KAFKA-002",
+                        "Test Customer",
+                        "PROD-002",
+                        3
+                );
+
+        assertTrue(first.created());
+        assertFalse(second.created());
+
+        assertEquals(
+                first.shipment().id(),
+                second.shipment().id()
+        );
+
+        assertEquals(
+                1,
+                shipmentService.getAllShipments().size()
+        );
+    }
+
+    // Test 10: Reject invalid Kafka shipment details
+    @Test
+    void shouldRejectInvalidKafkaShipmentDetails() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> shipmentService.createShipmentFromKafkaWithResult(
+                        "ORDER-KAFKA-003",
+                        "",
+                        "PROD-003",
+                        2
+                )
+        );
+
+        assertTrue(
+                shipmentService.getAllShipments().isEmpty()
         );
     }
 }

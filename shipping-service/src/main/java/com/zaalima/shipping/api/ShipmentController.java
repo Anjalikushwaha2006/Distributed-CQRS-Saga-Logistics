@@ -2,6 +2,7 @@ package com.zaalima.shipping.api;
 
 import com.zaalima.shipping.api.dto.CreateShipmentRequest;
 import com.zaalima.shipping.api.dto.UpdateShipmentStatusRequest;
+import com.zaalima.shipping.event.ShippingEventPublisher;
 import com.zaalima.shipping.query.ShipmentView;
 import com.zaalima.shipping.service.ShipmentService;
 
@@ -16,9 +17,13 @@ import java.util.List;
 public class ShipmentController {
 
     private final ShipmentService shipmentService;
+    private final ShippingEventPublisher eventPublisher;
 
-    public ShipmentController(ShipmentService shipmentService) {
+    public ShipmentController(
+            ShipmentService shipmentService,
+            ShippingEventPublisher eventPublisher) {
         this.shipmentService = shipmentService;
+        this.eventPublisher = eventPublisher;
     }
 
     @PostMapping
@@ -48,6 +53,11 @@ public class ShipmentController {
             @PathVariable String id,
             @Valid @RequestBody UpdateShipmentStatusRequest request) {
 
-        return shipmentService.updateStatus(id, request.status());
+        ShipmentView updatedShipment =
+                shipmentService.updateStatus(id, request.status());
+
+        eventPublisher.publishShipmentStatusChanged(updatedShipment);
+
+        return updatedShipment;
     }
 }

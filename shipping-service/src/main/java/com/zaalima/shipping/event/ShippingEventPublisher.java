@@ -25,6 +25,7 @@ public class ShippingEventPublisher {
         this.kafkaTemplate = kafkaTemplate;
     }
 
+    // Publish when a new shipment is created
     public void publishShipmentCreated(ShipmentView shipment) {
 
         Map<String, Object> payload = Map.of(
@@ -46,6 +47,7 @@ public class ShippingEventPublisher {
         publish(event);
     }
 
+    // Publish when shipment creation fails
     public void publishShipmentFailed(
             String orderId,
             String reason) {
@@ -65,6 +67,26 @@ public class ShippingEventPublisher {
         publish(event);
     }
 
+    // Publish whenever shipment status changes
+    public void publishShipmentStatusChanged(ShipmentView shipment) {
+
+        Map<String, Object> payload = Map.of(
+                "shipmentId", shipment.id(),
+                "status", shipment.status().name()
+        );
+
+        SagaEvent event = new SagaEvent(
+                UUID.randomUUID().toString(),
+                "ShipmentStatusUpdated",
+                shipment.orderId(),
+                Instant.now(),
+                payload
+        );
+
+        publish(event);
+    }
+
+    // Send event to Kafka
     private void publish(SagaEvent event) {
 
         String jsonMessage = jsonMapper.writeValueAsString(event);
